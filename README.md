@@ -1,7 +1,12 @@
-```markdown
+
 # Student Data Pipeline
 
 Streamlit web application for cleaning raw student datasets, filtering candidates by score thresholds, managing eligibility status, and exporting results.
+
+## Links
+
+* **Live App:** [Streamlit Demo App](https://rmappproject-uhlaj4k2yuibaynd2mnhj8.streamlit.app/)
+* **Video Walkthrough:** [Watch on YouTube](https://www.youtube.com/watch?v=9wnjV1YanMM)
 
 ## Overview
 
@@ -13,25 +18,30 @@ Process raw student data with automated cleaning, filter by minimum scores, togg
 * **Score Filtering:** Real-time filtering by minimum total score
 * **Status Management:** Toggle student status (Active/Debarred) without re-upload
 * **Live Statistics:** Count and average scores update instantly
-* **CSV Export:** Download filtered shortlist with StudentID tracking
+* **CSV Export:** Download shortlisted results with StudentID tracking
 * **Full Logging:** Audit trail of all operations
 
 ## Quick Start
 
 ### 1. Clone Repository
 ```bash
-git clone https://github.com/shivamshrma09/RM_PORTAL_PROJECT
-cd rm-student-pipeline
-```
+git clone [https://github.com/shivamshrma09/RM_PORTAL_PROJECT](https://github.com/shivamshrma09/RM_PORTAL_PROJECT)
+cd RM_PORTAL_PROJECT
+
+
 
 ### 2. Install Dependencies
+
 ```bash
 pip install -r requirements.txt
+
 ```
 
 ### 3. Run Application
+
 ```bash
 streamlit run app.py
+
 ```
 
 Application launches at `http://localhost:8501`
@@ -43,7 +53,7 @@ Application launches at `http://localhost:8501`
 The input CSV must contain the following **required columns**:
 
 | Column | Type | Format | Example |
-|--------|------|--------|---------|
+| --- | --- | --- | --- |
 | Name | Text | Any format (will be normalized) | John Doe, john doe, JOHN |
 | Gender | Text | m/male/f/female (case-insensitive) | Male, Female, M, F |
 | Grade | Text/Number | Integer 1-12 | 10, 11, 12 |
@@ -53,26 +63,18 @@ The input CSV must contain the following **required columns**:
 | Total | Number | Will be recalculated | Any value |
 
 ### Sample Input CSV
+
 ```csv
 Name,Gender,Grade,Math,Science,English,Total
 John Doe,Male,10,85,78,88,251
 Jane Smith,Female,11,92,90,85,267
 Raj Kumar,M,10,88 marks,92,91,271
-```
 
-**What the app does:**
-- Normalizes names to Title Case
-- Maps gender variations (m/f/1/0/male/female) to standard format
-- Strips text units from marks (e.g., "82 marks" → 82)
-- Clips marks to 0-100 range
-- Recalculates totals as Math + Science + English
-- Removes duplicates and invalid rows
+```
 
 ---
 
 ## Data Processing Pipeline
-
-The cleaning process includes:
 
 1. **Validation** - Checks for required columns and non-empty data
 2. **Trimming** - Removes whitespace from all text fields
@@ -98,26 +100,26 @@ The cleaning process includes:
 
 ## Deployment
 
-Deploy to Streamlit Community Cloud:
-```bash
-streamlit run app.py
-```
+Access the deployed version directly at [Streamlit Cloud Demo](https://rmappproject-uhlaj4k2yuibaynd2mnhj8.streamlit.app/).
 
-For production deployment to cloud platforms (Hugging Face Spaces, Render):
-- Ensure Python 3.8+
-- Install dependencies: `pip install -r requirements.txt`
-- Set environment variable: `STREAMLIT_SERVER_HEADLESS=true`
+For local or production setup:
+
+* Ensure Python 3.8+
+* Install dependencies: `pip install -r requirements.txt`
+* Set environment variable: `STREAMLIT_SERVER_HEADLESS=true`
 
 ## Architecture
 
-- **app.py** - Streamlit UI and session state management
-- **cleaning.py** - Data cleaning pipeline and validation
-- **requirements.txt** - Python package dependencies
+* **app.py** - Streamlit UI and session state management
+* **cleaning.py** - Data cleaning pipeline and validation
+* **requirements.txt** - Python package dependencies
 
 ### Data Flow
+
 ```
 CSV Upload → CSV Read → Data Cleaning → Session State → 
 Status Toggle → Live Filtering → CSV Export
+
 ```
 
 ## Testing
@@ -125,18 +127,20 @@ Status Toggle → Live Filtering → CSV Export
 Download sample data from the [dataset spreadsheet](https://docs.google.com/spreadsheets/d/1LvSdqK6Xg4OZ3pImEzPPsUzPf0fvIjILOV9mJtszASY/edit?gid=0#gid=0)
 
 Test the following:
-- Upload CSV and verify cleaning summary
-- Toggle student status (Active/Debarred)
-- Adjust score threshold and verify real-time updates
-- Download shortlist and verify StudentID is included
+
+* Upload CSV and verify cleaning summary
+* Toggle student status (Active/Debarred)
+* Adjust score threshold and verify real-time updates
+* Download shortlist and verify StudentID is included
 
 ## Performance
 
-- Data cleaning: O(n) where n = rows
-- Deduplication: O(n log n)
-- Export: O(n)
-- Real-time status updates: Instant
+* Data cleaning: O(n) where n = rows
+* Deduplication: O(n log n)
+* Export: O(n)
+* Real-time status updates: Instant
 
 ```
+http://googleusercontent.com/youtube_content/1
 
 ```
