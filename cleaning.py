@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass, field
 from typing import Optional
 
 import numpy as np
 import pandas as pd
+
+logger = logging.getLogger(__name__)
 
 REQUIRED_COLUMNS = ["Name", "Gender", "Grade", "Math", "Science", "English", "Total"]
 MARK_MIN, MARK_MAX = 0, 100
@@ -14,6 +17,7 @@ GRADE_MIN, GRADE_MAX = 1, 12
 
 @dataclass
 class CleaningReport:
+    """Report summarizing data cleaning operations."""
     rows_in: int = 0
     rows_out: int = 0
     duplicates_removed: int = 0
@@ -30,6 +34,7 @@ class CleaningReport:
 
 
 def _strip_all(df: pd.DataFrame) -> pd.DataFrame:
+    """Strip whitespace from all string columns."""
     for col in df.columns:
         if df[col].dtype == object:
             df[col] = df[col].astype(str).str.strip()
@@ -37,6 +42,7 @@ def _strip_all(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _clean_name(raw: str) -> Optional[str]:
+    """Normalize student name: title case, remove special chars."""
     if raw is None:
         return None
     s = str(raw).strip()
@@ -54,6 +60,7 @@ _GENDER_MAP = {
 
 
 def _clean_gender(raw: str) -> Optional[str]:
+    """Map gender variations to standard format (Male/Female)."""
     if raw is None:
         return None
     key = str(raw).strip().lower()
@@ -61,6 +68,7 @@ def _clean_gender(raw: str) -> Optional[str]:
 
 
 def _clean_grade(raw) -> Optional[int]:
+    """Extract grade as integer from various formats."""
     if raw is None:
         return None
     match = re.search(r"\d+", str(raw))
@@ -71,6 +79,7 @@ def _clean_grade(raw) -> Optional[int]:
 
 
 def _clean_mark(raw, report: CleaningReport) -> Optional[float]:
+    """Parse marks, strip units (e.g. '82 marks' -> 82), clip to 0-100."""
     if raw is None:
         return None
     s = str(raw).strip()
@@ -89,11 +98,21 @@ def _clean_mark(raw, report: CleaningReport) -> Optional[float]:
 
 
 def clean_dataframe(df_raw: pd.DataFrame) -> tuple[pd.DataFrame, CleaningReport]:
+    """
+    Execute complete data cleaning pipeline on raw student data.
+    
+    Steps: validation, normalization, parsing, deduplication, StudentID assignment.
+    """
     report = CleaningReport(rows_in=len(df_raw))
 
+    if df_raw.empty:
+        raise ValueError("Input CSV is empty")
+    
     missing_cols = [c for c in REQUIRED_COLUMNS if c not in df_raw.columns]
     if missing_cols:
         raise ValueError(f"Missing required columns: {', '.join(missing_cols)}")
+    
+    logger.info(f"Starting data cleaning: {len(df_raw)} rows, {len(df_raw.columns)} columns")
 
     df = df_raw.copy()
     df = _strip_all(df)
@@ -141,8 +160,13 @@ def clean_dataframe(df_raw: pd.DataFrame) -> tuple[pd.DataFrame, CleaningReport]
     df["English"] = df["English"].astype(int)
     df["Total"] = df["Total"].astype(int)
     df = df.reset_index(drop=True)
+    
     df.insert(0, "StudentID", [f"S{i+1:05d}" for i in range(len(df))])
     df["Status"] = "Active"
 
     report.rows_out = len(df)
+    
+    logger.info(f"Cleaning complete: {report.rows_in} rows in → {report.rows_out} rows out")
+    logger.info(f"Removed: {report.duplicates_removed} duplicates, {report.rows_dropped_missing + report.rows_dropped_invalid_grade + report.rows_dropped_invalid_marks} invalid rows")
+    
     return df, report
